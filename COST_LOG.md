@@ -51,3 +51,14 @@ Entra app registrations, service principals, federated credentials, and Graph ad
 | 2026-12-28       | One fake lab user, created by onboard workflow, now disabled and not in any role group | 3 | $0.00         |                 |
 
 The fake lab user is tenant-only and carries no cost (Entra free tier user accounts are free). It stays in the tenant in a disabled, group-less state until the Phase 6 teardown deletes it.
+
+## Phase 4: logging and alerting
+
+| When (UTC)       | What                                                                                                   | Phase | Expected cost     | Destroyed (UTC) |
+|------------------|--------------------------------------------------------------------------------------------------------|-------|-------------------|-----------------|
+| 2026-12-28 04:09 | `law-azid-lab-dev` Log Analytics workspace (PerGB2018, 30-day retention)                               | 4     | $0.00             |                 |
+| 2026-12-28 04:09 | `diag-azid-lab-dev-entra` Entra diagnostic setting (AuditLogs only; SignInLogs disabled, free tier)    | 4     | $0.00             |                 |
+| 2026-12-28 04:09 | `ag-azid-lab-dev-lab` action group with one email receiver                                             | 4     | $0.00             |                 |
+| 2026-12-28 04:09 | `alert-azid-lab-dev-itadmin-membership` log search alert (eval PT5M, window PT15M, severity 2)         | 4     | ~$1.50 per month  |                 |
+
+The workspace is within the 5 GB per month ingestion free bucket and the 31 day retention free window. The alert rule is the single ongoing charge; it drops to $0 if the rule is destroyed between tests. Email notifications are free up to 1000 per month per subscription. Destroy times will be filled in at Phase 6 teardown.

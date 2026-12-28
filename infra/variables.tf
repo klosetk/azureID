@@ -38,3 +38,14 @@ variable "delete_by" {
     error_message = "delete_by must be a date in YYYY-MM-DD form."
   }
 }
+
+variable "alert_email" {
+  description = "Email address notified by the Phase 4 action group when the IT Admin membership alert fires. Required. Set in a local terraform.tfvars that is never committed (the file is gitignored)."
+  type        = string
+  sensitive   = true
+
+  validation {
+    condition     = can(regex("^[^@[:space:]]+@[^@[:space:]]+\\.[^@[:space:]]+$", var.alert_email))
+    error_message = "alert_email must look like an email address."
+  }
+}

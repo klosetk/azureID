@@ -1,9 +1,13 @@
-# Copy to terraform.tfvars and override any values you want to change.
-# terraform.tfvars is gitignored. Never commit real IDs here.
+# Copy this file to terraform.tfvars and fill in the values. terraform.tfvars
+# is gitignored and must never be committed.
 #
-# All variables already have sensible defaults in variables.tf, so this
-# file is optional.
+# Required (no default):
+#   alert_email  Email address notified by the Phase 4 action group when
+#                the IT Admin membership alert fires.
+#
+# Optional (defaults live in variables.tf):
+#   location    = "eastus"
+#   environment = "dev"
+#   delete_by   = "2027-01-26"
 
-# location    = "eastus"
-# environment = "dev"
-# delete_by   = "2027-01-26"
+alert_email = "you@example.com"

@@ -45,3 +45,13 @@ output "tenant_id" {
   value       = data.azuread_client_config.current.tenant_id
   sensitive   = true
 }
+
+output "log_analytics_workspace_name" {
+  description = "Name of the Log Analytics workspace that receives Entra AuditLogs."
+  value       = azurerm_log_analytics_workspace.law.name
+}
+
+output "itadmin_membership_alert_name" {
+  description = "Name of the log search alert rule watching IT Admin group membership changes."
+  value       = azurerm_monitor_scheduled_query_rules_alert_v2.itadmin_membership.name
+}

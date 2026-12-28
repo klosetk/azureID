@@ -128,3 +128,41 @@ The fake test user still exists in the tenant in a disabled, group-less state. I
 ### Subject format on the federated credentials
 
 Both credentials now use GitHub's extended OIDC subject format (owner id and repo id embedded), not the short form. The short form raised `AADSTS700213` because GitHub stopped emitting subjects in that shape. Reasoning is in the OIDC federation design section above.
+
+## Phase 4: logging and alerting
+
+### Export AuditLogs only (free tier works, SigninLogs skipped)
+
+Microsoft Sentinel's Microsoft Entra ID connector documentation says ingesting sign in logs needs Entra ID P1 or P2, while audit logs have no license requirement. Phase 4 therefore configures a tenant scoped Entra ID diagnostic setting with only the `AuditLogs` category enabled, and leaves `SignInLogs` deliberately off. This keeps the lab on free tier.
+
+### Sensitive object watched: IT Admin group
+
+The brief lets Phase 4 alert on either a privileged role assignment or a sensitive group change. The lab chooses the IT Admin group because:
+
+- it already exists from Phase 2
+- the Phase 3 scripts exercise it
+- a membership change gives a clean end to end demo without needing a new privileged role assignment
+
+### Alert shape
+
+One log search alert rule (`azurerm_monitor_scheduled_query_rules_alert_v2`), scope = the Log Analytics workspace, evaluation every 5 minutes, rolling window 15 minutes, severity 2, auto mitigation on. KQL filters `AuditLogs` where `ActivityDisplayName` is `Add member to group` or `Remove member from group` and `TargetResources has <IT Admin group object id>`. Threshold: more than zero events.
+
+The 15 minute window with 5 minute evaluation is deliberate: Entra AuditLogs ingestion latency can run 5 to 10 minutes, so a short window could miss a change that landed in LA between evaluations. Overlapping evaluations resolve on the next tick thanks to `auto_mitigation_enabled`.
+
+### Email notification
+
+One `azurerm_monitor_action_group` named `ag-azid-lab-dev-lab` with a single `email_receiver`. The address is provided through the `alert_email` input variable, which has no default and is sensitive. The value lives in an untracked `infra/terraform.tfvars` (gitignored) and never touches the repo. The alert rule's `action` block references the action group, so a firing alert sends mail in addition to showing in the Alerts blade.
+
+### Expected cost
+
+- Log Analytics workspace: $0 to create. Pay as you go ingestion with the first 5 GB per month per workspace included. Entra audit logs for this lab are far below that.
+- First 31 days of data retention: $0. The workspace is set to 30 days.
+- Diagnostic setting: $0.
+- Log search alert rule at 5 minute frequency: approximately $1.50 per month (confirm in the Azure pricing calculator for `eastus`; the public pricing page does not render values in search). No per time series charge in this configuration.
+- Action group: $0 for the resource. Email notifications: first 1000 emails per month per subscription are free, then about $2 per 100,000. A lab firing a handful of alerts per month is $0.
+
+Running total while Phase 4 is applied: about $1.50 per month. Destroying the alert rule (or the workspace) between tests takes it back to $0.
+
+### Scope of Phase 4 apply
+
+Phase 4 apply adds one `azurerm_log_analytics_workspace`, one `azurerm_monitor_aad_diagnostic_setting`, and one `azurerm_monitor_scheduled_query_rules_alert_v2`. No new identity objects. No change to Phases 1 through 3.
