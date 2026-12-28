@@ -6,7 +6,18 @@
 # workflow through the offboarding-approval GitHub environment.
 
 locals {
-  github_repo = "klosetk/azureID"
+  # GitHub extended OIDC subject identifiers.
+  #
+  # GitHub now presents OIDC tokens whose `sub` claim embeds the numeric
+  # owner id and repo id so the federated credential keeps matching if
+  # the owner or repo gets renamed. Both numeric ids are public (returned
+  # by any unauthenticated GitHub API call) and are safe to commit.
+  github_owner    = "klosetk"
+  github_owner_id = "268282476"
+  github_repo     = "azureID"
+  github_repo_id  = "1514505470"
+
+  github_subject_prefix = "repo:${local.github_owner}@${local.github_owner_id}/${local.github_repo}@${local.github_repo_id}"
 
   graph_app_roles = [
     "User.ReadWrite.All",
@@ -62,7 +73,7 @@ resource "azuread_application_federated_identity_credential" "onboard_main" {
   description    = "GitHub OIDC for the onboard workflow on main."
   audiences      = ["api://AzureADTokenExchange"]
   issuer         = "https://token.actions.githubusercontent.com"
-  subject        = "repo:${local.github_repo}:ref:refs/heads/main"
+  subject        = "${local.github_subject_prefix}:ref:refs/heads/main"
 }
 
 # Federated credential 2: offboard workflow, offboarding-approval environment.
@@ -73,5 +84,5 @@ resource "azuread_application_federated_identity_credential" "offboard_env" {
   description    = "GitHub OIDC for the offboard workflow bound to the offboarding-approval environment."
   audiences      = ["api://AzureADTokenExchange"]
   issuer         = "https://token.actions.githubusercontent.com"
-  subject        = "repo:${local.github_repo}:environment:offboarding-approval"
+  subject        = "${local.github_subject_prefix}:environment:offboarding-approval"
 }

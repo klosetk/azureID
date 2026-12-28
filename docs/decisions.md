@@ -106,10 +106,12 @@ Scripts never print secrets. They mask every UUID and the tenant's `*.onmicrosof
 
 ### OIDC federation design
 
-One Entra app registration, one service principal, two federated identity credentials bound to the same app:
+One Entra app registration, one service principal, two federated identity credentials bound to the same app. Both use GitHub's extended subject format, which embeds the numeric owner id and repo id so the credential survives a rename of the owner or the repository.
 
-- `fc-github-onboard-main`: subject `repo:klosetk/azureID:ref:refs/heads/main`. Onboard workflow only runs from `main`, and the subject check enforces that at Azure's end.
-- `fc-github-offboard-env`: subject `repo:klosetk/azureID:environment:offboarding-approval`. Offboard workflow uses the `offboarding-approval` GitHub environment, which carries a required reviewer and a branch policy allowing only `main`.
+- `github-onboard-main`: subject `repo:klosetk@268282476/azureID@1514505470:ref:refs/heads/main`. The onboard workflow only runs from `main`, and the subject check enforces that at Azure's end.
+- `github-offboard-env`: subject `repo:klosetk@268282476/azureID@1514505470:environment:offboarding-approval`. The offboard workflow uses the `offboarding-approval` GitHub environment, which carries a required reviewer and a branch policy allowing only `main`.
+
+The short subject form (`repo:<owner>/<repo>:...`) was tried first and produced `AADSTS700213`: GitHub now emits the extended form, so the short form no longer matches anything in the token. The numeric ids are public (returned by any unauthenticated GitHub API call) and are safe to commit.
 
 Graph permissions requested are documented in `docs/permissions.md`.
 
