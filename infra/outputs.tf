@@ -33,3 +33,15 @@ output "rbac_assignments" {
     }
   }
 }
+
+output "lifecycle_app_client_id" {
+  description = "Application (client) ID of the lifecycle automation app. Copy this into the GitHub repo secret AZURE_CLIENT_ID. Not committed."
+  value       = azuread_application.lifecycle.client_id
+  sensitive   = true
+}
+
+output "tenant_id" {
+  description = "Entra tenant ID. Copy this into the GitHub repo secret AZURE_TENANT_ID. Not committed."
+  value       = data.azuread_client_config.current.tenant_id
+  sensitive   = true
+}

@@ -76,4 +76,43 @@ Entra security groups use the pattern `sg-azid-lab-dev-<role-slug>`.
 
 ### Scope of Phase 2 apply
 
-Phase 2 apply re-creates `rg-azid-lab-dev` and adds four Entra security groups plus two Azure RBAC assignments (Reader for Clinical Ops, Contributor for IT Admin), all scoped to the resource group. Groups are created with the `hashicorp/azuread` provider, RBAC with `hashicorp/azurerm`. Still $0 expected cost.
+Phase 2 apply re-creates `rg-azid-lab-dev` and adds four Entra security groups plus two Azure RBAC assignments (Reader for Help Desk, Contributor for IT Admin), all scoped to the resource group. Groups are created with the `hashicorp/azuread` provider, RBAC with `hashicorp/azurerm`. Still $0 expected cost.
+
+## Phase 3: lifecycle automation
+
+### Trigger model: `workflow_dispatch` only
+
+Onboarding and offboarding run only when a human presses Run workflow in GitHub Actions. No push triggers, no request files committed to drive runs. The YAML "request file" the brief refers to is served by the `workflow_dispatch` inputs themselves: display name, mail nickname, role, and dry run flag.
+
+### `dryRun` defaults to true
+
+Every workflow input defaults to `dryRun: true`. Making an actual change requires the operator to flip it to false in the Run workflow dialog. This keeps an accidental Enter harmless.
+
+### Lab guard: name must contain the string "lab"
+
+Both scripts refuse any `DisplayName` or `MailNickname` that does not contain "lab" (case insensitive). `Invoke-Offboarding.ps1` applies the same check to the local part of the UPN. This is a repo level guard against operating on a real user if the lab ever ran in a non lab tenant.
+
+### No Entra directory role assignment in Phase 3
+
+Group membership is the only identity artefact the scripts touch. No Entra directory role is assigned to anyone, group or user, in this phase. Deferred until the lab has a P1 trial, which it does not.
+
+### Log and artifact hygiene
+
+Scripts never print secrets. They mask every UUID and the tenant's `*.onmicrosoft.com` domain in log output through a shared `Hide-Identifier` helper. Workflow logs and uploaded artifacts go through the same path.
+
+### Identifiers live in GitHub repo secrets
+
+`AZURE_CLIENT_ID` and `AZURE_TENANT_ID` are set as repo level secrets and only referenced by workflows. Subscription ID is not used by Phase 3 (Graph only, no Azure resource calls).
+
+### OIDC federation design
+
+One Entra app registration, one service principal, two federated identity credentials bound to the same app:
+
+- `fc-github-onboard-main`: subject `repo:klosetk/azureID:ref:refs/heads/main`. Onboard workflow only runs from `main`, and the subject check enforces that at Azure's end.
+- `fc-github-offboard-env`: subject `repo:klosetk/azureID:environment:offboarding-approval`. Offboard workflow uses the `offboarding-approval` GitHub environment, which carries a required reviewer and a branch policy allowing only `main`.
+
+Graph permissions requested are documented in `docs/permissions.md`.
+
+### Scope of Phase 3 apply
+
+Phase 3 apply adds one `azuread_application`, one `azuread_service_principal`, two `azuread_application_federated_identity_credential` resources, and three `azuread_app_role_assignment` resources that grant and admin consent the Graph application permissions. No new Azure resources. Still $0 expected cost.

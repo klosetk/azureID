@@ -1,0 +1,75 @@
+name: Onboard lab user
+
+on:
+  workflow_dispatch:
+    inputs:
+      displayName:
+        description: Display name. Must contain "lab".
+        required: true
+      mailNickname:
+        description: Mail nickname. Must contain "lab". No spaces.
+        required: true
+      role:
+        description: Role group to join.
+        required: true
+        type: choice
+        options:
+          - helpdesk
+          - clinicalops
+          - hr
+          - itadmin
+      dryRun:
+        description: Default true. Set false to actually write.
+        required: true
+        type: boolean
+        default: true
+
+permissions:
+  id-token: write
+  contents: read
+
+jobs:
+  onboard:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        shell: pwsh
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Azure login via OIDC
+        uses: azure/login@v2
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          allow-no-subscriptions: true
+
+      - name: Install Microsoft.Graph modules
+        run: |
+          Install-Module -Name Microsoft.Graph.Authentication,Microsoft.Graph.Users,Microsoft.Graph.Groups,Microsoft.Graph.Identity.DirectoryManagement -Scope CurrentUser -Force -AllowClobber
+
+      - name: Run onboarding
+        env:
+          DISPLAY_NAME:  ${{ inputs.displayName }}
+          MAIL_NICKNAME: ${{ inputs.mailNickname }}
+          ROLE:          ${{ inputs.role }}
+          DRY_RUN:       ${{ inputs.dryRun }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          New-Item -ItemType Directory -Path automation/logs -Force | Out-Null
+          $dry = [bool]::Parse($env:DRY_RUN)
+          ./automation/Invoke-Onboarding.ps1 `
+            -DisplayName  $env:DISPLAY_NAME `
+            -MailNickname $env:MAIL_NICKNAME `
+            -Role         $env:ROLE `
+            -DryRun:$dry `
+            | Tee-Object -FilePath automation/logs/onboard.jsonl
+
+      - name: Upload log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: onboard-log-${{ github.run_id }}
+          path: automation/logs/onboard.jsonl
+          if-no-files-found: ignore

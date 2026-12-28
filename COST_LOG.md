@@ -29,3 +29,17 @@ A resource group has no charge on its own. The full apply then destroy cycle too
 | 2026-12-28 03:00 | Azure RBAC: Contributor on `rg-azid-lab-dev` for IT Admin group   | 2     | $0.00         |                 |
 
 Resource groups, Entra free tier security groups, and Azure RBAC role assignments are all free at this volume. The Phase 2 resources stay live for Phase 3 to build on. Destroy time will be filled in during Phase 6 teardown.
+
+## Phase 3: lifecycle automation
+
+| When (UTC)       | What                                                              | Phase | Expected cost | Destroyed (UTC) |
+|------------------|-------------------------------------------------------------------|-------|---------------|-----------------|
+| 2026-12-28 03:21 | `app-azid-lab-dev-lifecycle` Entra application registration       | 3     | $0.00         |                 |
+| 2026-12-28 03:21 | `app-azid-lab-dev-lifecycle` service principal                    | 3     | $0.00         |                 |
+| 2026-12-28 03:21 | Federated identity credential: `github-onboard-main`              | 3     | $0.00         |                 |
+| 2026-12-28 03:21 | Federated identity credential: `github-offboard-env`              | 3     | $0.00         |                 |
+| 2026-12-28 03:21 | Graph admin consent: `User.ReadWrite.All` (application)           | 3     | $0.00         |                 |
+| 2026-12-28 03:21 | Graph admin consent: `GroupMember.ReadWrite.All` (application)    | 3     | $0.00         |                 |
+| 2026-12-28 03:21 | Graph admin consent: `Group.Read.All` (application)               | 3     | $0.00         |                 |
+
+Entra app registrations, service principals, federated credentials, and Graph admin consents are all free. No Azure resource plane changes. Destroy time will be filled in during Phase 6 teardown.

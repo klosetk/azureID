@@ -69,6 +69,7 @@ Thumbs.db
 
 # Logs
 *.log
+automation/logs/
 
 # Local project brief for Claude Code. Kept out of the repo on purpose.
 CLAUDE.md

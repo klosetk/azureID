@@ -1,0 +1,60 @@
+name: Offboard lab user
+
+on:
+  workflow_dispatch:
+    inputs:
+      userPrincipalName:
+        description: UPN to offboard. Local part must contain "lab".
+        required: true
+      dryRun:
+        description: Default true. Set false to actually write.
+        required: true
+        type: boolean
+        default: true
+
+permissions:
+  id-token: write
+  contents: read
+
+jobs:
+  offboard:
+    runs-on: ubuntu-latest
+    environment: offboarding-approval
+    defaults:
+      run:
+        shell: pwsh
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Azure login via OIDC
+        uses: azure/login@v2
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          allow-no-subscriptions: true
+
+      - name: Install Microsoft.Graph modules
+        run: |
+          Install-Module -Name Microsoft.Graph.Authentication,Microsoft.Graph.Users,Microsoft.Graph.Groups -Scope CurrentUser -Force -AllowClobber
+
+      - name: Run offboarding
+        env:
+          UPN:     ${{ inputs.userPrincipalName }}
+          DRY_RUN: ${{ inputs.dryRun }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          New-Item -ItemType Directory -Path automation/logs -Force | Out-Null
+          $dry = [bool]::Parse($env:DRY_RUN)
+          ./automation/Invoke-Offboarding.ps1 `
+            -UserPrincipalName $env:UPN `
+            -DryRun:$dry `
+            | Tee-Object -FilePath automation/logs/offboard.jsonl
+
+      - name: Upload log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: offboard-log-${{ github.run_id }}
+          path: automation/logs/offboard.jsonl
+          if-no-files-found: ignore
