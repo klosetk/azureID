@@ -1,0 +1,17 @@
+# Cost log
+
+Every change that could cost money, or could remain running, is recorded here. Target is near zero.
+
+## Phase 0: prerequisites
+
+- Azure free account created. Default directory used, no second tenant.
+- $5 budget alert configured in the Azure portal with email notification.
+- No chargeable resources deployed.
+
+## Phase 1: Terraform baseline
+
+| When (UTC)       | What                             | Phase | Expected cost | Destroyed (UTC)  |
+|------------------|----------------------------------|-------|---------------|------------------|
+| 2026-12-28 02:38 | `rg-azid-lab-dev` resource group | 1     | $0.00         | 2026-12-28 02:40 |
+
+A resource group has no charge on its own. The full apply then destroy cycle took about two minutes and left the subscription with no lab resources.

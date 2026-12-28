@@ -1,0 +1,9 @@
+# Copy to terraform.tfvars and override any values you want to change.
+# terraform.tfvars is gitignored. Never commit real IDs here.
+#
+# All variables already have sensible defaults in variables.tf, so this
+# file is optional.
+
+# location    = "eastus"
+# environment = "dev"
+# delete_by   = "2027-01-26"
