@@ -15,3 +15,17 @@ Every change that could cost money, or could remain running, is recorded here. T
 | 2026-12-28 02:38 | `rg-azid-lab-dev` resource group | 1     | $0.00         | 2026-12-28 02:40 |
 
 A resource group has no charge on its own. The full apply then destroy cycle took about two minutes and left the subscription with no lab resources.
+
+## Phase 2: identity model
+
+| When (UTC)       | What                                                              | Phase | Expected cost | Destroyed (UTC) |
+|------------------|-------------------------------------------------------------------|-------|---------------|-----------------|
+| 2026-12-28 03:00 | `rg-azid-lab-dev` resource group (recreated)                      | 2     | $0.00         |                 |
+| 2026-12-28 03:00 | `sg-azid-lab-dev-helpdesk` Entra security group                   | 2     | $0.00         |                 |
+| 2026-12-28 03:00 | `sg-azid-lab-dev-clinicalops` Entra security group                | 2     | $0.00         |                 |
+| 2026-12-28 03:00 | `sg-azid-lab-dev-hr` Entra security group                         | 2     | $0.00         |                 |
+| 2026-12-28 03:00 | `sg-azid-lab-dev-itadmin` Entra security group                    | 2     | $0.00         |                 |
+| 2026-12-28 03:00 | Azure RBAC: Reader on `rg-azid-lab-dev` for Help Desk group       | 2     | $0.00         |                 |
+| 2026-12-28 03:00 | Azure RBAC: Contributor on `rg-azid-lab-dev` for IT Admin group   | 2     | $0.00         |                 |
+
+Resource groups, Entra free tier security groups, and Azure RBAC role assignments are all free at this volume. The Phase 2 resources stay live for Phase 3 to build on. Destroy time will be filled in during Phase 6 teardown.

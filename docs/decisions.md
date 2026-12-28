@@ -49,3 +49,31 @@ Applied via a shared `local.common_tags` map so every resource picks it up.
 export ARM_SUBSCRIPTION_ID=$(az account show --query id -o tsv)
 export ARM_TENANT_ID=$(az account show --query tenantId -o tsv)
 ```
+
+## Phase 2: identity model
+
+### Automation language: PowerShell
+
+Phase 3 lifecycle automation will use PowerShell with the Microsoft Graph PowerShell SDK. Recorded now so `automation/` scaffolding and `docs/permissions.md` line up with the choice.
+
+### No Entra P1 or P2 trial started
+
+The lab stays on Entra ID free tier. P1 is required for Conditional Access, role assignable groups (so Entra directory roles cannot be assigned to groups), access reviews, and sign in risk policies.
+
+Consequences:
+
+- Conditional Access is deferred.
+- Directory role mappings in `docs/role-model.md` are documented as intent, not applied.
+- Phase 3 scripts assign Entra directory roles to individual users rather than to groups, which is free tier compatible.
+
+### Phase 5 (hybrid identity) is out of scope
+
+Dropped. The lab stays cloud only.
+
+### Group naming
+
+Entra security groups use the pattern `sg-azid-lab-dev-<role-slug>`.
+
+### Scope of Phase 2 apply
+
+Phase 2 apply re-creates `rg-azid-lab-dev` and adds four Entra security groups plus two Azure RBAC assignments (Reader for Clinical Ops, Contributor for IT Admin), all scoped to the resource group. Groups are created with the `hashicorp/azuread` provider, RBAC with `hashicorp/azurerm`. Still $0 expected cost.
