@@ -1,0 +1,74 @@
+# Terraform
+.terraform/
+.terraform.tfstate.lock.info
+*.tfstate
+*.tfstate.*
+*.tfstate.backup
+crash.log
+crash.*.log
+*.tfplan
+*.tfplan.*
+tfplan
+tfplan.*
+tfdestroyplan
+tfdestroyplan.*
+
+# Variable files may contain secrets or real tenant and subscription IDs.
+# Example files that document shape are allowed.
+*.tfvars
+*.tfvars.json
+!*.tfvars.example
+!*.tfvars.json.example
+
+# Terraform override files (used for local tweaks you do not want committed)
+override.tf
+override.tf.json
+*_override.tf
+*_override.tf.json
+
+# Backend config
+backend.config
+*.backend.hcl
+
+# Secrets and env
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.pfx
+secrets/
+credentials.json
+client_secret*.json
+
+# Azure CLI local state
+.azure/
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+env/
+.pytest_cache/
+
+# PowerShell
+*.ps1.bak
+
+# Node (just in case)
+node_modules/
+
+# OS and editor junk
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# Logs
+*.log
+
+# Local project brief for Claude Code. Kept out of the repo on purpose.
+CLAUDE.md
