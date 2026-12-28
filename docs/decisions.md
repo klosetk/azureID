@@ -118,3 +118,13 @@ Graph permissions requested are documented in `docs/permissions.md`.
 ### Scope of Phase 3 apply
 
 Phase 3 apply adds one `azuread_application`, one `azuread_service_principal`, two `azuread_application_federated_identity_credential` resources, and three `azuread_app_role_assignment` resources that grant and admin consent the Graph application permissions. No new Azure resources. Still $0 expected cost.
+
+### Phase 3 verification (complete)
+
+Tested end to end on 2026-12-28. Onboard workflow created one fake lab user via Microsoft Graph and added them to their role group; rerunning with the same inputs was a no op. Offboard workflow sat in "waiting for review" until the environment reviewer approved; after approval it disabled the user and removed them from the role groups, and a rerun was a no op. The done when conditions from the brief are met: a fake user onboarded and offboarded end to end, the gate visibly blocks offboarding until approved, and all actions appear in the uploaded JSON Lines artefact with UUIDs and the tenant domain masked.
+
+The fake test user still exists in the tenant in a disabled, group-less state. It will be hard deleted as part of the Phase 6 teardown.
+
+### Subject format on the federated credentials
+
+Both credentials now use GitHub's extended OIDC subject format (owner id and repo id embedded), not the short form. The short form raised `AADSTS700213` because GitHub stopped emitting subjects in that shape. Reasoning is in the OIDC federation design section above.

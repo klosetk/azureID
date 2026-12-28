@@ -43,3 +43,11 @@ Resource groups, Entra free tier security groups, and Azure RBAC role assignment
 | 2026-12-28 03:21 | Graph admin consent: `Group.Read.All` (application)               | 3     | $0.00         |                 |
 
 Entra app registrations, service principals, federated credentials, and Graph admin consents are all free. No Azure resource plane changes. Destroy time will be filled in during Phase 6 teardown.
+
+### Phase 3 verification
+
+| When (UTC)       | What                                                                 | Phase | Expected cost | Destroyed (UTC) |
+|------------------|----------------------------------------------------------------------|-------|---------------|-----------------|
+| 2026-12-28       | One fake lab user, created by onboard workflow, now disabled and not in any role group | 3 | $0.00         |                 |
+
+The fake lab user is tenant-only and carries no cost (Entra free tier user accounts are free). It stays in the tenant in a disabled, group-less state until the Phase 6 teardown deletes it.
